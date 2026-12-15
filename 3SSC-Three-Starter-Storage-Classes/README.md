@@ -44,9 +44,13 @@ We will provide configuration files in `$deploy/site-config` that direct SAS Viy
 | viya-standard-sc | OpenSearch     | PVC                  | RWO PV           |                 |            |
 | viya-standard-sc | Crunchy PG     | PVC                  | RWO PV           |                 |            |
 | viya-standard-sc | Crunchy PG bkup| PVC                  | RWO PV           |                 |            |
-| viya-standard-sc | Consul         | PVC                  | RWO PV           |                 |            |
-| viya-standard-sc | Rabbit MQ      | PVC                  | RWO PV           |                 |            |
-| viya-standard-sc | Redis          | PVC                  | RWO PV           |                 |            |
+| viya-standard-sc | Consul         | PVC x3               | RWO PV x3        |                 |            |
+| viya-standard-sc | Rabbit MQ      | PVC x3               | RWO PV x3        |                 |            |
+| viya-standard-sc | Redis          | PVC x2               | RWO PV x2        |                 |            |
+| viya-standard-sc | Vault Audit    | PVC x3               | RWO PV x3        |                 |            |
+| viya-standard-sc | Vault Data     | PVC x3               | RWO PV x3        |                 |            |
+| viya-standard-sc | Risk Cirrus Core| PVC                 | RWO PV           |                 |            |
+| viya-standard-sc | Risk Cirrus bkup| PVC                 | RWO PV           |                 |            |
 
 > Notes:
 >

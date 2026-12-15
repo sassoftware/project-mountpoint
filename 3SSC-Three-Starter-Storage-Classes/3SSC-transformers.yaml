@@ -1,7 +1,7 @@
 # Link to this file in kustomization.yaml as a TRANSFORMER.
 #
 # This file modifies the significant storage used by SAS Viya services to reference dynamic volumes
-# to be created by the Three Starter Storage Classes. 
+# to be created by the Three Starter Storage Classes.
 #
 # REQUIRES: Three storage classes:
 #           - storageClassName: viya-shared-sc
@@ -13,14 +13,14 @@
 #           additional storage classes for specific needs, etc. This document is an example.
 ---
 # Configures the PersistentVolumeClaims of selected Viya services to use the "viya-shared-sc " storage class
-apiVersion: builtin 
+apiVersion: builtin
 kind: PatchTransformer
 metadata:
   name: patch-pvc-SC
 patch: |-
   - op: replace
     path: /spec/storageClassName
-    value: viya-shared-sc 
+    value: viya-shared-sc
 target:
   kind: PersistentVolumeClaim
   annotationSelector: |
@@ -31,11 +31,13 @@ target:
       sas-data-quality-services,
       sas-event-stream-processing-studio-app,
       sas-pyconfig,
+      sas-risk-cirrus-core,
       sas-risk-cirrus-search,
-      sas-risk-modeling-core
+      sas-risk-modeling-core,
+      sas-solution-factory
     )
 ---
-# Configures the PersistentVolumeClaims of selected Viya services to use the "viya-standard-sc " storage class 
+# Configures the PersistentVolumeClaims of selected Viya services to use the "viya-standard-sc " storage class
 apiVersion: builtin
 kind: PatchTransformer
 metadata:
@@ -43,7 +45,7 @@ metadata:
 patch: |-
   - op: replace
     path: /spec/volumeClaimTemplates/0/spec/storageClassName
-    value: viya-standard-sc 
+    value: viya-standard-sc
 target:
   kind: StatefulSet
   annotationSelector: |
@@ -53,7 +55,7 @@ target:
       sas-redis-server
     )
 ---
-# Configures the OpenDistroCluster to use the "viya-standard-sc " storage class 
+# Configures the OpenDistroCluster to use the "viya-standard-sc " storage class
 apiVersion: builtin
 kind: PatchTransformer
 metadata:
@@ -61,7 +63,7 @@ metadata:
 patch: |-
   - op: replace
     path: /spec/defaultStorageClassName
-    value: viya-standard-sc 
+    value: viya-standard-sc
 target:
   kind: OpenDistroCluster
   name: sas-opendistro
@@ -74,10 +76,10 @@ metadata:
 patch: |-
   - op: replace
     path: /spec/instances/0/dataVolumeClaimSpec/storageClassName
-    value: viya-standard-sc 
+    value: viya-standard-sc
   - op: replace
     path: /spec/backups/pgbackrest/repos/0/volume/volumeClaimSpec/storageClassName
-    value: viya-standard-sc 
+    value: viya-standard-sc
 target:
   group: postgres-operator.crunchydata.com
   kind: PostgresCluster
@@ -85,9 +87,9 @@ target:
   version: v1beta1
 ---
 # Configures CAS to use a new generic ephemeral volume for its cache.
-# Instead of using the default "/cas/cache" as an emptyDir, add a new mount 
-# called "/cas/cache-scratch" and define it as a generic ephemeral volume using the 
-# "viya-scratch-sc " storage class. And set the CASENV_CAS_DISK_CACHE environment variable 
+# Instead of using the default "/cas/cache" as an emptyDir, add a new mount
+# called "/cas/cache-scratch" and define it as a generic ephemeral volume using the
+# "viya-scratch-sc " storage class. And set the CASENV_CAS_DISK_CACHE environment variable
 # to specify this new mount path.
 apiVersion: builtin
 kind: PatchTransformer
@@ -161,7 +163,7 @@ patch: |-
         volumeClaimTemplate:
           spec:
             accessModes: [ "ReadWriteOnce" ]
-            storageClassName: viya-scratch-sc 
+            storageClassName: viya-scratch-sc
             resources:
               requests:
                 storage: 64Gi
@@ -202,10 +204,46 @@ patch: |-
         volumeClaimTemplate:
           spec:
             accessModes: [ "ReadWriteOnce" ]
-            storageClassName: viya-scratch-sc 
+            storageClassName: viya-scratch-sc
             resources:
               requests:
                 storage: 64Gi
 target:
     kind: PodTemplate
     annotationSelector: "sas.com/kustomize-base=sas-programming-environment"
+---
+# Configures SAS Vault Server to use the "viya-standard-sc" storage class
+apiVersion: builtin
+kind: PatchTransformer
+metadata:
+  name: patch-vault-statefulset-SC
+patch: |-
+  apiVersion: apps/v1
+  kind: StatefulSet
+  metadata:
+    name: sas-vault-server
+  spec:
+    volumeClaimTemplates:
+      - metadata:
+          name: sas-vault-audit-volume
+        spec:
+          accessModes:
+            - ReadWriteOnce
+          storageClassName: viya-standard-sc
+          resources:
+            requests:
+              storage: 10Gi
+      - metadata:
+          name: sas-vault-data-volume
+        spec:
+          accessModes:
+            - ReadWriteOnce
+          storageClassName: viya-standard-sc
+          resources:
+            requests:
+              storage: 10Gi
+target:
+  group: apps
+  version: v1
+  kind: StatefulSet
+  name: sas-vault-server

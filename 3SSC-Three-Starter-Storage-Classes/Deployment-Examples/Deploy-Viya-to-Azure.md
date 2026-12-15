@@ -762,7 +762,7 @@ Azure provides several storage classes for immediate use.
 
 The "viya-standard-sc" storage class is intended for use by [services that need persistent RWO volumes](/3SSC-Three-Starter-Storage-Classes/). SAS Viya services like Crunchy Postgres, RabbitMQ, Redis, Consul, and OpenSearch all need persistent RWO volumes.
 
-The `disk.csi.azure.com` driver to use [Azure Managed Files](https://learn.microsoft.com/en-us/azure/aks/concepts-storage) is already installed and associated storage classes with different levels of performance have been defined for our use.
+The `disk.csi.azure.com` driver to use [Azure Disks](https://learn.microsoft.com/en-us/azure/aks/concepts-storage) is already installed and associated storage classes with different levels of performance have been defined for our use.
 
 1.  &#9654; PMP: Copy the `managed` storage class to make `viya-standard-sc`:
 

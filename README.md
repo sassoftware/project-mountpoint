@@ -21,7 +21,7 @@ git clone https://your-git-repo.example.com/GEL/utilities/project-mountpoint.git
 cd project-mountpoint
 
 # EX) Specify the release tag to match SAS Viya for latest LTS
-git checkout 2025.09            # or 2025.09.patch01 if exists
+git checkout 2026.09            # or 2026.09.patch01 if exists
 ```
 
 > The `main` branch is always the latest release - but it might not be compatible with older releases.
